@@ -1,0 +1,15 @@
+/* ダークモード対応のグローバルCSS。端末設定に準拠します */
+body {
+  background: #fff;
+  color: #222;
+  transition: background 0.2s, color 0.2s;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #181818;
+    color: #f1f1f1;
+  }
+}
+
+/* 主要コンテナやカードなども必要に応じて追加可能 */

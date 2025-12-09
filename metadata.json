@@ -1,0 +1,5 @@
+{
+  "name": "VideoSummarizer AI",
+  "description": "YouTube動画や長文テキストの議事録・要点・アクションアイテムを瞬時に生成するAIツール",
+  "requestFramePermissions": []
+}
