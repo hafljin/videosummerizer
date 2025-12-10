@@ -14,11 +14,17 @@ export const InputArea: React.FC<InputAreaProps> = ({ onProcess, status }) => {
   const [text, setText] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [youtubeUrl, setYoutubeUrl] = useState('');
+  const isYoutubeUrl = youtubeUrl.trim().startsWith('https://www.youtube.com/') || youtubeUrl.trim().startsWith('https://youtu.be/');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (mode === 'text' && text.trim()) {
-      onProcess(text);
+    if (mode === 'text') {
+      if (isYoutubeUrl) {
+        onProcess(youtubeUrl.trim());
+      } else if (text.trim()) {
+        onProcess(text);
+      }
     } else if (mode === 'file' && file) {
       onProcess(file);
     }
@@ -40,7 +46,7 @@ export const InputArea: React.FC<InputAreaProps> = ({ onProcess, status }) => {
   };
 
   const isProcessing = status === ProcessStatus.PROCESSING;
-  const isReady = mode === 'text' ? !!text.trim() : !!file;
+  const isReady = mode === 'text' ? (!!text.trim() || isYoutubeUrl) : !!file;
 
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
@@ -90,25 +96,40 @@ export const InputArea: React.FC<InputAreaProps> = ({ onProcess, status }) => {
       
       <form onSubmit={handleSubmit} className="p-6">
         {mode === 'text' ? (
-          <div className="relative">
-            <textarea
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder="ここにテキストを貼り付けてください..."
-              className="w-full h-48 p-4 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all resize-none text-sm leading-relaxed placeholder:text-slate-400"
-              disabled={isProcessing}
-            />
-            {!text && (
-              <button
-                type="button"
-                onClick={handlePaste}
-                className="absolute top-4 right-4 text-xs font-medium text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-full hover:bg-indigo-100 transition-colors flex items-center gap-1"
-              >
-                <ClipboardPaste className="w-3 h-3" />
-                貼り付け
-              </button>
-            )}
-          </div>
+          <>
+            <div className="mb-4">
+              <input
+                type="text"
+                value={youtubeUrl}
+                onChange={e => setYoutubeUrl(e.target.value)}
+                placeholder="YouTube動画のURLを入力してください"
+                className="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all text-sm mb-2"
+                disabled={isProcessing}
+              />
+              {youtubeUrl && !isYoutubeUrl && (
+                <p className="text-xs text-red-500">有効なYouTube URLを入力してください</p>
+              )}
+            </div>
+            <div className="relative">
+              <textarea
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder="ここにテキストを貼り付けてください..."
+                className="w-full h-48 p-4 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all resize-none text-sm leading-relaxed placeholder:text-slate-400"
+                disabled={isProcessing}
+              />
+              {!text && (
+                <button
+                  type="button"
+                  onClick={handlePaste}
+                  className="absolute top-4 right-4 text-xs font-medium text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-full hover:bg-indigo-100 transition-colors flex items-center gap-1"
+                >
+                  <ClipboardPaste className="w-3 h-3" />
+                  貼り付け
+                </button>
+              )}
+            </div>
+          </>
         ) : (
           <div className="h-48 border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 flex flex-col items-center justify-center hover:bg-slate-100 transition-colors relative">
             <input
